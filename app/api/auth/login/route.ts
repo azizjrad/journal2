@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateUser } from "@/lib/auth";
 import { rateLimiters, createRateLimitResponse } from "@/lib/api/rate-limit";
+import { loginSchema, parseJson } from "@/lib/api/validation";
+import { validateCsrf } from "@/lib/auth/csrf";
 
 export async function POST(request: NextRequest) {
   try {
+    if (!validateCsrf(request)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid security token" },
+        { status: 403 },
+      );
+    }
+
     // Get client info
     const clientIP = request.headers.get("x-forwarded-for") || "unknown";
     const userAgent = request.headers.get("user-agent") || undefined;
@@ -17,16 +26,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { email, password } = body;
-
-    // Validation
-    if (!email || !password) {
-      return NextResponse.json(
-        { success: false, message: "Email and password are required" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(request, loginSchema);
+    if (!parsed.success) return parsed.response;
+    const { email, password } = parsed.data;
 
     // Authenticate user
     const result = await authenticateUser(email, password, clientIP, userAgent);

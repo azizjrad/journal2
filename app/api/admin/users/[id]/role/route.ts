@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserById, updateUser } from "@/lib/user";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "@/lib/config/env";
 
 export async function PATCH(
   request: NextRequest,
@@ -21,7 +22,7 @@ export async function PATCH(
       try {
         const tokenPayload = jwt.verify(
           adminToken,
-          process.env.JWT_SECRET!,
+          getJwtSecret(),
         ) as any;
 
         const adminUser = await getUserById(tokenPayload.userId);

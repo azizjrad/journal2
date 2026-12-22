@@ -5,6 +5,7 @@ import {
 } from "@/lib/services/contact-service";
 import { getUserById } from "@/lib/user";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "@/lib/config/env";
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
     try {
       const tokenPayload = jwt.verify(
         adminToken,
-        process.env.JWT_SECRET!,
+        getJwtSecret(),
       ) as any;
       const adminUser = await getUserById(tokenPayload.userId);
 

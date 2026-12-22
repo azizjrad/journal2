@@ -6,6 +6,7 @@ import {
 import { getUserById } from "@/lib/user";
 import { sendContactReplyEmail } from "@/lib/email/email-sendgrid";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "@/lib/config/env";
 
 export async function POST(
   request: NextRequest,
@@ -27,7 +28,7 @@ export async function POST(
       try {
         const tokenPayload = jwt.verify(
           adminToken,
-          process.env.JWT_SECRET!,
+          getJwtSecret(),
         ) as any;
 
         console.log("🔍 Token payload:", { userId: tokenPayload.userId });

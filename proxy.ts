@@ -21,8 +21,13 @@ export default function proxy(request: NextRequest) {
     );
   } else if (pathname.startsWith("/api/")) {
     // API routes - different caching strategies
-    if (pathname.includes("/auth/")) {
-      // Auth APIs - no cache
+    if (
+      pathname.includes("/auth/") ||
+      pathname.includes("/admin/") ||
+      pathname.includes("/user/") ||
+      !["GET", "HEAD"].includes(request.method)
+    ) {
+      // Auth and mutation APIs - never cache
       response.headers.set(
         "Cache-Control",
         "private, no-cache, no-store, must-revalidate"

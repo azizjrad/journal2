@@ -5,7 +5,7 @@
 import * as Sentry from "@sentry/nextjs";
 
 Sentry.init({
-  dsn: "https://6fb0aff052efa7640eb93d8582564bb0@o4510510299611137.ingest.de.sentry.io/4510510302036048",
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 
   // Session Replay for debugging user sessions
   integrations: [
@@ -18,15 +18,9 @@ Sentry.init({
   // Adjust sample rate for production
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
 
-  // Enable logs
-  enableLogs: true,
-
   // Replay sampling: 10% of normal sessions, 100% of error sessions
   replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1.0,
-
-  // Enable sending user PII for support
-  sendDefaultPii: true,
 
   // Set environment
   environment: process.env.NODE_ENV || "development",

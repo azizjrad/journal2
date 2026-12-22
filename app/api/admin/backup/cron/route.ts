@@ -45,9 +45,6 @@ export async function GET(request: NextRequest) {
       timestamp: new Date().toISOString(),
     });
 
-    // TODO: Send success notification (email, Slack, etc.)
-    // await sendBackupNotification(backupData.metadata);
-
     return NextResponse.json({
       success: true,
       message: "Backup completed successfully",
@@ -55,9 +52,6 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     console.error("❌ Cron backup failed:", error);
-
-    // TODO: Send failure alert
-    // await sendBackupFailureAlert(error.message);
 
     return NextResponse.json(
       { error: "Backup failed", message: error.message },

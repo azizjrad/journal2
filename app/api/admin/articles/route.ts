@@ -35,24 +35,26 @@ export async function POST(request: NextRequest) {
 
     // Use ensureAdminOrWriter for authentication
     const authCheck = await ensureAdminOrWriter(request);
-    let currentUser = null;
-    if (authCheck.isAdmin || authCheck.isWriter) {
-      currentUser = authCheck.user;
-      console.log(
-        authCheck.isAdmin
-          ? "👑 Admin user creating article:"
-          : "✍️ Writer creating article:",
-        currentUser.id,
-      );
-    }
-
-    if (!currentUser) {
+    const currentUser = authCheck.user;
+    if (!authCheck.isAdmin && !authCheck.isWriter) {
       console.log("❌ No authenticated user found");
       return NextResponse.json(
         { error: "Authentication required" },
         { status: 401 },
       );
     }
+    if (!currentUser) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 },
+      );
+    }
+    console.log(
+      authCheck.isAdmin
+        ? "👑 Admin user creating article:"
+        : "✍️ Writer creating article:",
+      currentUser.id,
+    );
 
     const body = await request.json();
     console.log("[ARTICLE CREATE] Request body keys:", Object.keys(body));

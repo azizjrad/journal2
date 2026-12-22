@@ -9,7 +9,6 @@ import {
 import {
   createEmailVerificationToken,
   hashPassword,
-  isValidEmail,
   validatePasswordStrength,
   generateSecureToken,
   getEmailVerificationExpiry,
@@ -20,6 +19,7 @@ import {
 } from "@/lib/email/email-sendgrid";
 import { validateCsrf } from "@/lib/auth/csrf";
 import { rateLimiters, createRateLimitResponse } from "@/lib/api/rate-limit";
+import { registerSchema, parseJson } from "@/lib/api/validation";
 
 export async function POST(request: NextRequest) {
   // CSRF protection
@@ -47,33 +47,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const parsed = await parseJson(request, registerSchema);
+    if (!parsed.success) return parsed.response;
     const {
       username,
       email,
       password,
       firstName,
       lastName,
-      accountType = "user", // New field for account type selection
-    } = body;
-
-    // Validation
-    if (!username || !email || !password) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid credentials or request",
-        },
-        { status: 400 },
-      );
-    }
-
-    if (!isValidEmail(email)) {
-      return NextResponse.json(
-        { success: false, message: "Invalid credentials or request" },
-        { status: 400 },
-      );
-    }
+      accountType = "user",
+    } = parsed.data;
 
     const passwordValidation = validatePasswordStrength(password);
     if (!passwordValidation.isValid) {

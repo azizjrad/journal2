@@ -2,7 +2,6 @@
 
 import { useLanguage } from "@/lib/context/language-context";
 import { ArticleCard } from "@/components/articles/article-card";
-import type { Article } from "@/lib/types";
 
 interface CategoryPageViewProps {
   category: {

@@ -6,22 +6,21 @@ import {
   markPasswordResetTokenAsUsed,
   validatePasswordStrength,
 } from "@/lib/auth";
+import { parseJson, resetPasswordSchema } from "@/lib/api/validation";
+import { validateCsrf } from "@/lib/auth/csrf";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { token, newPassword } = body;
-
-    // Validation
-    if (!token || !newPassword) {
+    if (!validateCsrf(request)) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid credentials or request",
-        },
-        { status: 400 },
+        { success: false, message: "Invalid security token" },
+        { status: 403 },
       );
     }
+
+    const parsed = await parseJson(request, resetPasswordSchema);
+    if (!parsed.success) return parsed.response;
+    const { token, newPassword } = parsed.data;
 
     // Validate password strength
     const passwordValidation = validatePasswordStrength(newPassword);

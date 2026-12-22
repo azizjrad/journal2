@@ -22,6 +22,17 @@ export function requireEnv(name: string): string {
   return value;
 }
 
+export function getJwtSecret(): string {
+  const secret = getEnv("JWT_SECRET");
+  if (secret) return secret;
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Missing required environment variable: JWT_SECRET");
+  }
+
+  return "development-only-secret";
+}
+
 export const env = {
   appBaseUrl: getEnv("APP_BASE_URL", "http://localhost:3000"),
   siteUrl: getEnv("NEXT_PUBLIC_SITE_URL", "http://localhost:3000"),

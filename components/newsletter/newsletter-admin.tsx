@@ -81,7 +81,7 @@ export default function NewsletterAdmin() {
 
   useEffect(() => {
     fetchHistory(historyPage, historyQuery, historyStartDate, historyEndDate);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [historyPage, historyQuery, historyStartDate, historyEndDate]);
 
   // Subscribers and form state

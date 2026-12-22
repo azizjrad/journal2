@@ -1,92 +1,73 @@
-// Function to check if the current request is from an authenticated admin or writer
-// (imports already declared at the top of the file)
+import { NextRequest } from "next/server";
+import { dbConnect } from "@/lib/db/connection";
+import { User } from "@/lib/models/User";
+import { verifyAccessToken } from "@/lib/auth/access-token";
+
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  username: string;
+  role: "admin" | "writer" | "user";
+}
+
+async function getAuthenticatedUser(
+  request: NextRequest,
+): Promise<AuthenticatedUser | null> {
+  await dbConnect();
+  const candidates = [
+    request.cookies.get("admin-token")?.value,
+    request.cookies.get("writer-token")?.value,
+    request.cookies.get("auth-token")?.value,
+  ].filter((token): token is string => Boolean(token));
+
+  for (const token of candidates) {
+    const payload = verifyAccessToken(token);
+    if (!payload) continue;
+
+    const user = await User.findById(payload.userId)
+      .select("_id email username role is_active")
+      .lean<{
+        _id: { toString(): string };
+        email: string;
+        username: string;
+        role: "admin" | "writer" | "user";
+        is_active: boolean;
+      }>();
+    if (!user || !user.is_active) continue;
+
+    return {
+      id: user._id.toString(),
+      email: user.email,
+      username: user.username,
+      role: user.role,
+    };
+  }
+
+  return null;
+}
 
 export async function ensureAdminOrWriter(
   request: NextRequest,
-): Promise<{ isAdmin: boolean; isWriter: boolean; user?: any }> {
+): Promise<{
+  isAdmin: boolean;
+  isWriter: boolean;
+  user?: AuthenticatedUser;
+}> {
   try {
-    await dbConnect();
-
-    // Get cookies from request
-    const cookieHeader = request.headers.get("cookie");
-    if (!cookieHeader) {
-      console.warn("[ensureAdminOrWriter] No cookie header found");
-      return { isAdmin: false, isWriter: false };
+    const user = await getAuthenticatedUser(request);
+    if (!user) return { isAdmin: false, isWriter: false };
+    if (user.role === "admin") {
+      return { isAdmin: true, isWriter: false, user };
     }
-
-    // Parse cookies manually
-    const cookies = cookieHeader.split(";").reduce(
-      (acc: Record<string, string>, cookie: string) => {
-        const [key, value] = cookie.trim().split("=");
-        if (key && value) {
-          acc[key] = decodeURIComponent(value);
-        }
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-    // Check for admin-token first
-    const adminToken = cookies["admin-token"];
-    if (adminToken) {
-      try {
-        const { verifyToken } = await import("@/lib/auth");
-        const payload = verifyToken(adminToken);
-        if (payload && payload.userId && payload.role === "admin") {
-          const user = await User.findById(payload.userId);
-          if (user && user.role === "admin" && user.is_active) {
-            return {
-              isAdmin: true,
-              isWriter: false,
-              user: {
-                id: user._id,
-                email: user.email,
-                username: user.username,
-                role: user.role,
-              },
-            };
-          }
-        }
-      } catch (err) {
-        console.warn("[ensureAdminOrWriter] Admin JWT auth error:", err);
-      }
+    if (user.role === "writer") {
+      return { isAdmin: false, isWriter: true, user };
     }
-    // Check for writer-token
-    const writerToken = cookies["writer-token"];
-    if (writerToken) {
-      try {
-        const { verifyToken } = await import("@/lib/auth");
-        const payload = verifyToken(writerToken);
-        if (payload && payload.userId && payload.role === "writer") {
-          const user = await User.findById(payload.userId);
-          if (user && user.role === "writer" && user.is_active) {
-            return {
-              isAdmin: false,
-              isWriter: true,
-              user: {
-                id: user._id,
-                email: user.email,
-                username: user.username,
-                role: user.role,
-              },
-            };
-          }
-        }
-      } catch (err) {
-        console.warn("[ensureAdminOrWriter] Writer JWT auth error:", err);
-      }
-    }
-    // If neither valid
-    console.warn("[ensureAdminOrWriter] No valid admin or writer session.");
     return { isAdmin: false, isWriter: false };
   } catch (error) {
     console.error("Admin/Writer authentication error:", error);
     return { isAdmin: false, isWriter: false };
   }
 }
-
-import { NextRequest } from "next/server";
-import { dbConnect } from "@/lib/db/connection";
-import { User } from "@/lib/models/User";
 // Ensures at least one admin exists in the database. Creates a default admin if none found.
 
 export async function ensureAdminExists() {
@@ -101,60 +82,12 @@ export async function ensureAdminExists() {
 // Function to check if the current request is from an authenticated admin
 export async function ensureAdmin(
   request: NextRequest,
-): Promise<{ isAdmin: boolean; user?: any }> {
+): Promise<{ isAdmin: boolean; user?: AuthenticatedUser }> {
   try {
-    await dbConnect();
-
-    // For development, allow access if in development mode
-    // Removed development mode bypass for better security
-
-    // Get cookies from request
-    const cookieHeader = request.headers.get("cookie");
-    if (!cookieHeader) {
-      console.warn("[ensureAdmin] No cookie header found");
-      return { isAdmin: false };
+    const user = await getAuthenticatedUser(request);
+    if (user?.role === "admin") {
+      return { isAdmin: true, user };
     }
-
-    // Parse cookies manually
-    const cookies = cookieHeader.split(";").reduce(
-      (acc: Record<string, string>, cookie: string) => {
-        const [key, value] = cookie.trim().split("=");
-        if (key && value) {
-          acc[key] = decodeURIComponent(value);
-        }
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-
-    // Only accept 'admin-token' for admin JWT authentication
-    const jwtToken = cookies["admin-token"];
-    if (jwtToken) {
-      try {
-        const { verifyToken } = await import("@/lib/auth");
-        const payload = verifyToken(jwtToken);
-        if (payload && payload.userId && payload.role === "admin") {
-          const user = await User.findById(payload.userId);
-          if (user && user.role === "admin" && user.is_active) {
-            return {
-              isAdmin: true,
-              user: {
-                id: user._id,
-                email: user.email,
-                username: user.username,
-                role: user.role,
-              },
-            };
-          }
-        }
-      } catch (err) {
-        console.warn("[ensureAdmin] JWT auth error:", err);
-      }
-    }
-
-    console.warn(
-      "[ensureAdmin] Admin check failed. No valid admin session or JWT.",
-    );
     return { isAdmin: false };
   } catch (error) {
     console.error("Admin authentication error:", error);

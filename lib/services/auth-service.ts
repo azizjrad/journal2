@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { Types } from "mongoose";
-import { getEnv } from "@/lib/config/env";
+import { getJwtSecret } from "@/lib/config/env";
 import type { UserInterface } from "@/lib/user";
 import { getUserByEmail, getUserById, updateLastLogin } from "@/lib/user";
 import { dbConnect } from "@/lib/db/connection";
@@ -29,8 +29,8 @@ export interface RegisterResult {
   message?: string;
 }
 
-const JWT_SECRET = getEnv("JWT_SECRET", "development-secret-change-me");
-const JWT_EXPIRES_IN = getEnv("JWT_EXPIRES_IN", "7d");
+const JWT_SECRET = getJwtSecret();
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 export const SESSION_EXPIRES_IN = 7 * 24 * 60 * 60 * 1000;
 
 export async function hashPassword(password: string): Promise<string> {

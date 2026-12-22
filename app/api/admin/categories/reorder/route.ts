@@ -25,9 +25,6 @@ export async function PUT(request: NextRequest) {
       revalidateTag("categories", "max");
     } catch {}
     try {
-      revalidateTag("categories" as never);
-    } catch {}
-    try {
       revalidatePath("/", "layout");
     } catch {}
 

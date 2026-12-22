@@ -2,8 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { createContactMessage } from "@/lib/services/contact-service";
 import { rateLimiters, createRateLimitResponse } from "@/lib/api/rate-limit";
 import { sendContactFormNotificationToAdmin } from "@/lib/email/email-sendgrid";
+import { contactSchema, parseJson } from "@/lib/api/validation";
+import { validateCsrf } from "@/lib/auth/csrf";
 
 export async function POST(request: NextRequest) {
+  if (!validateCsrf(request)) {
+    return NextResponse.json(
+      { error: "Invalid security token" },
+      { status: 403 },
+    );
+  }
+
   // Apply rate limiting: 3 requests per hour per IP
   const rateLimitResult = rateLimiters.contact.check(request);
   if (!rateLimitResult.success) {
@@ -14,53 +23,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { name, email, subject, message } = await request.json();
-
-    // Validate required fields
-    if (!name || !email || !subject || !message) {
-      return NextResponse.json(
-        { error: "All fields are required" },
-        { status: 400 },
-      );
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: "Invalid email format" },
-        { status: 400 },
-      );
-    }
-
-    // Validate field lengths
-    if (name.length > 100) {
-      return NextResponse.json(
-        { error: "Name must be less than 100 characters" },
-        { status: 400 },
-      );
-    }
-
-    if (email.length > 254) {
-      return NextResponse.json(
-        { error: "Email must be less than 254 characters" },
-        { status: 400 },
-      );
-    }
-
-    if (subject.length > 200) {
-      return NextResponse.json(
-        { error: "Subject must be less than 200 characters" },
-        { status: 400 },
-      );
-    }
-
-    if (message.length > 2000) {
-      return NextResponse.json(
-        { error: "Message must be less than 2000 characters" },
-        { status: 400 },
-      );
-    }
+    const parsed = await parseJson(request, contactSchema);
+    if (!parsed.success) return parsed.response;
+    const { name, email, subject, message } = parsed.data;
 
     // Create contact message
     const contactMessage = await createContactMessage({

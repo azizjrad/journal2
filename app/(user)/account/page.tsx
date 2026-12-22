@@ -7,18 +7,7 @@ import { Footer } from "@/components/layout/footer";
 import Link from "next/link";
 import { User, Settings, Key, Mail } from "lucide-react";
 import { useLanguage } from "@/lib/context/language-context";
-
-interface CategoryInterface {
-  _id?: string;
-  id?: string;
-  name_en: string;
-  name_ar: string;
-  slug: string;
-  created_at?: string;
-  meta_description_en?: string;
-  meta_description_ar?: string;
-  order?: number;
-}
+import type { CategoryInterface } from "@/lib/content/types";
 
 export default function AccountPage() {
   const { t } = useLanguage();

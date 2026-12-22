@@ -4,18 +4,9 @@ import { dbConnect } from "@/lib/db/connection";
 import { convertDoc, convertDocArray } from "@/lib/db/serialization";
 import { sanitizeInput, validateInput } from "@/lib/db/input-validation";
 import { Article, Category, Tag } from "@/lib/models/Article";
+import type { CategoryInterface } from "@/lib/content/types";
 
-export interface CategoryInterface {
-  _id?: string;
-  id?: string;
-  name_en: string;
-  name_ar: string;
-  slug: string;
-  created_at: string;
-  meta_description_en?: string;
-  meta_description_ar?: string;
-  order?: number;
-}
+export type { CategoryInterface } from "@/lib/content/types";
 
 export interface TagInterface {
   _id?: string;
@@ -217,9 +208,6 @@ export async function reorderCategories(orderedIds: string[]): Promise<void> {
     const { revalidateTag } = await import("next/cache");
     try {
       revalidateTag("categories", "max");
-    } catch {}
-    try {
-      revalidateTag("categories" as never);
     } catch {}
   } catch {
     // revalidateTag may be unavailable in some execution contexts

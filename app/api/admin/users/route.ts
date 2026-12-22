@@ -221,11 +221,13 @@ export async function POST(request: NextRequest) {
     // Log admin activity
     console.log("📝 Logging admin activity...");
     try {
-      await logUserActivity(
-        admin.user.id,
+      if (admin.user) {
+        await logUserActivity(
+          admin.user.id,
         "create_user",
         `Created user: ${username}`,
-      );
+        );
+      }
     } catch (error) {
       console.warn("⚠️ Failed to log admin activity:", error);
       // Continue with user creation even if logging fails

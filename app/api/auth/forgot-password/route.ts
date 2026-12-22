@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth";
 import { sendPasswordResetEmail } from "@/lib/email/email-sendgrid";
 import { rateLimiters, createRateLimitResponse } from "@/lib/api/rate-limit";
+import { forgotPasswordSchema, parseJson } from "@/lib/api/validation";
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,16 +20,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { email } = body;
-
-    // Validation
-    if (!email) {
-      return NextResponse.json(
-        { success: false, message: "Email is required" },
-        { status: 400 },
-      );
-    }
+    const parsed = await parseJson(request, forgotPasswordSchema);
+    if (!parsed.success) return parsed.response;
+    const { email } = parsed.data;
 
     // Find user
     const user = await getUserByEmail(email);

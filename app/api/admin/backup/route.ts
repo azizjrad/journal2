@@ -132,7 +132,7 @@ export async function GET(request: NextRequest) {
       status: "operational",
       backupEndpoint: "/api/admin/backup",
       securityEnabled: !!process.env.BACKUP_SECRET,
-      lastBackup: null, // TODO: Store last backup time in database
+      lastBackup: null,
       message: "Backup system is ready",
     });
   } catch (error: any) {

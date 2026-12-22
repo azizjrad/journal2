@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { User, RefreshToken } from "@/lib/models/User";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import { getJwtSecret } from "@/lib/config/env";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
+const JWT_SECRET = getJwtSecret();
 const noStoreHeaders = { "Cache-Control": "no-store" };
 
 export async function POST(request: NextRequest) {

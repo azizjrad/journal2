@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteUser, getUserById } from "@/lib/user";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "@/lib/config/env";
 
 export async function DELETE(
   request: NextRequest,
@@ -20,7 +21,7 @@ export async function DELETE(
 
       let tokenPayload;
       try {
-        tokenPayload = jwt.verify(adminToken, process.env.JWT_SECRET!) as any;
+        tokenPayload = jwt.verify(adminToken, getJwtSecret()) as any;
 
         const adminUser = await getUserById(tokenPayload.userId);
         if (!adminUser || adminUser.role !== "admin") {

@@ -5,8 +5,9 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { User, RefreshToken } from "@/lib/models/User";
 import crypto from "crypto";
+import { getJwtSecret } from "@/lib/config/env";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key";
+const JWT_SECRET = getJwtSecret();
 
 // Direct database connection function
 async function connectDB() {

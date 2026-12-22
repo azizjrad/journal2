@@ -15,16 +15,16 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en")
+  const [language, setLanguage] = useState<Language>(() => {
+    if (typeof window === "undefined") return "en"
+    const saved = localStorage.getItem("language")
+    return saved === "ar" ? "ar" : "en"
+  })
 
   useEffect(() => {
-    const saved = localStorage.getItem("language") as Language
-    if (saved === "en" || saved === "ar") {
-      setLanguage(saved)
-      document.documentElement.lang = saved
-      document.documentElement.dir = saved === "ar" ? "rtl" : "ltr"
-    }
-  }, [])
+    document.documentElement.lang = language
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr"
+  }, [language])
 
   const handleSetLanguage = (lang: Language) => {
     setLanguage(lang)

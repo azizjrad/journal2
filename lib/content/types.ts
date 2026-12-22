@@ -31,6 +31,18 @@ export interface ArticleInterface {
   slug?: string;
 }
 
+export interface CategoryInterface {
+  _id?: string;
+  id?: string;
+  name_en: string;
+  name_ar: string;
+  slug: string;
+  created_at?: string;
+  meta_description_en?: string;
+  meta_description_ar?: string;
+  order?: number;
+}
+
 export interface ArticleTag {
   name_en: string;
   name_ar: string;

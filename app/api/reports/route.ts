@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createReport } from "@/lib/services/report-service";
+import { parseJson, reportSchema } from "@/lib/api/validation";
 
 // POST /api/reports - Create a new report from public users
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-
+    const parsed = await parseJson(request, reportSchema);
+    if (!parsed.success) return parsed.response;
     const {
       article_id,
       article_title,
@@ -14,48 +15,7 @@ export async function POST(request: NextRequest) {
       reporter_email,
       reporter_name,
       priority = "medium",
-    } = body;
-
-    // Validate required fields
-    if (!article_id || !article_title || !report_type || !reason) {
-      return NextResponse.json(
-        {
-          error:
-            "Missing required fields: article_id, article_title, report_type, reason",
-        },
-        { status: 400 },
-      );
-    }
-
-    // Validate report_type
-    const validTypes = [
-      "spam",
-      "inappropriate",
-      "copyright",
-      "misinformation",
-      "other",
-    ];
-    if (!validTypes.includes(report_type)) {
-      return NextResponse.json(
-        {
-          error:
-            "Invalid report_type. Must be one of: " + validTypes.join(", "),
-        },
-        { status: 400 },
-      );
-    }
-
-    // Validate priority
-    const validPriorities = ["low", "medium", "high", "critical"];
-    if (!validPriorities.includes(priority)) {
-      return NextResponse.json(
-        {
-          error:
-            "Invalid priority. Must be one of: " + validPriorities.join(", "),
-        },
-        { status: 400 },
-      );
-    }
+    } = parsed.data;
 
     // Get reporter IP
     const forwardedFor = request.headers.get("x-forwarded-for");

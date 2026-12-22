@@ -6,10 +6,10 @@
 
 **A production-ready, scalable bilingual news platform built with modern web technologies and enterprise-grade security**
 
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-7.0-00ED64?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
@@ -571,6 +571,16 @@ npm install
 cp .env.example .env.local
 ```
 
+Replace every required empty value in `.env.local` and never commit that file. `MONGODB_URI` and `JWT_SECRET` are mandatory in production.
+
+Repository checks:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
 ### 🔧 **Environment Configuration**
 
 Create a `.env.local` file with the following variables:
@@ -593,18 +603,11 @@ JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
 # JWT token expiration time (default: 7 days)
 JWT_EXPIRES_IN=7d
 
-# CSRF protection secret (required)
-# Generate with: openssl rand -base64 32
-CSRF_SECRET=your-csrf-secret-key
-
 # ============================================
 # APPLICATION URLS
 # ============================================
 # Base URL of your application (required)
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# NextAuth URL (required for authentication)
-NEXTAUTH_URL=http://localhost:3000
+APP_BASE_URL=http://localhost:3000
 
 # Public site URL (required)
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
@@ -696,9 +699,7 @@ NODE_ENV=development
 | `MONGODB_URI`                        | ✅ Yes         | -                   | MongoDB Atlas connection string  |
 | `JWT_SECRET`                         | ✅ Yes         | -                   | Secret key for JWT token signing |
 | `JWT_EXPIRES_IN`                     | ❌ No          | `7d`                | JWT token expiration time        |
-| `CSRF_SECRET`                        | ✅ Yes         | -                   | CSRF protection secret key       |
-| `NEXT_PUBLIC_APP_URL`                | ✅ Yes         | -                   | Application base URL             |
-| `NEXTAUTH_URL`                       | ✅ Yes         | -                   | NextAuth authentication URL      |
+| `APP_BASE_URL`                       | ✅ Yes         | `http://localhost:3000` | Application base URL             |
 | `NEXT_PUBLIC_SITE_URL`               | ✅ Yes         | -                   | Public site URL                  |
 | `SENDGRID_API_KEY`                   | ⚠️ Recommended | -                   | SendGrid API key for emails      |
 | `SENDGRID_FROM_EMAIL`                | ⚠️ Recommended | -                   | Email sender address             |
