@@ -94,7 +94,6 @@
     "node-fetch": "^2.7.0",
     "nodemailer": "^10.0.14",
     "react": "^19.3.1",
-    "react-day-picker": "8.10.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.54.1",
     "react-resizable-panels": "^2.1.7",
@@ -105,7 +104,7 @@
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
     "tough-cookie": "^6.0.0",
-    "vaul": "^0.9.6",
+    "vaul": "^1.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -116,7 +115,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
-    "mongodb-memory-server": "^10.2.0",
+    "mongodb-memory-server": "^12.1.0",
     "postcss": "^8.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^5"
